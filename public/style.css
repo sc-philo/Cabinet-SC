@@ -25,6 +25,36 @@ html, body {
   scroll-behavior: smooth;
 }
 
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--noir);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: top 0.3s ease;
+  z-index: 3000;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 header {
   position: fixed;
   top: 0;
@@ -41,16 +71,42 @@ header {
   transition: background 0.3s ease;
 }
 
-header > div {
+.brand {
   font-weight: 600;
   font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.brand strong {
+  font-size: 18px;
+  letter-spacing: 0.5px;
+}
+
+.tagline {
+  font-size: 13px;
+  color: var(--accent-dark);
+  letter-spacing: 0.3px;
+  max-width: 280px;
+  line-height: 1.4;
 }
 
 nav {
   display: flex;
+  justify-content: center;
+}
+
+.nav-list {
+  list-style: none;
+  display: flex;
   gap: 30px;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
 }
 
 header a {
@@ -71,6 +127,7 @@ section {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  scroll-margin-top: 140px;
 }
 #a-propos {
   padding-top: 30px;
@@ -84,6 +141,16 @@ section {
   header {
     flex-direction: column;
     gap: 20px;
+  }
+  .brand {
+    text-align: center;
+    align-items: center;
+  }
+  .tagline {
+    max-width: 100%;
+  }
+  .nav-list {
+    gap: 16px;
   }
 }
 
@@ -357,7 +424,7 @@ hr.separator, section + section::before {
   }
 
   #a-propos,
-  #éthique {
+  #ethique {
     padding: 20px 6vw 20px 6vw; /* très resserré */
   }
 
@@ -429,5 +496,70 @@ hr.separator, section + section::before {
   opacity: 1;
   transform: scale(1.1);
   filter: grayscale(0%);
+}
+
+#faq {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  border: 1px solid rgba(168, 124, 124, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.faq-intro {
+  max-width: 720px;
+  margin-bottom: 30px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #3d2f2f;
+}
+
+#faq details {
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+  background-color: var(--fond-sec);
+  margin-bottom: 16px;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#faq details[open] {
+  background-color: #fdfaf5;
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+#faq summary {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 18px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#faq summary::-webkit-details-marker {
+  display: none;
+}
+
+#faq summary::before {
+  content: '+';
+  font-size: 20px;
+  color: var(--accent);
+  transition: transform 0.3s ease;
+}
+
+#faq details[open] summary::before {
+  transform: rotate(45deg);
+}
+
+#faq .faq-answer {
+  margin-top: 0.75rem;
+  color: #403838;
+  line-height: 1.6;
+}
+
+#faq p {
+  margin: 0;
 }
 
