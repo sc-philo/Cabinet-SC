@@ -3,9 +3,17 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const dotenv = require('dotenv');
 const stripeLib = require('stripe');
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+dotenv.config();
+
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY
+  ? process.env.STRIPE_SECRET_KEY.trim()
+  : '';
+const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+  ? process.env.STRIPE_WEBHOOK_SECRET.trim()
+  : '';
 
 let stripe = null;
 if (stripeSecretKey) {
