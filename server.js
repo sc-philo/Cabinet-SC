@@ -3,7 +3,16 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const stripeLib = require('stripe');
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+let stripe = null;
+if (stripeSecretKey) {
+  stripe = stripeLib(stripeSecretKey);
+} else {
+  console.warn('⚠️  STRIPE_SECRET_KEY non défini — le service de paiement est désactivé.');
+}
 const { sendAdminNotification } = require('./notifier');
 
 // Si tu as ce fichier : routes/calendar.js
@@ -21,12 +30,16 @@ app.use(cors());
 // 1) WEBHOOK STRIPE (raw body, AVANT express.json())
 // ---------------------------------------------------------------------------
 app.post('/webhook', bodyParser.raw({ type: 'application/json' }), (req, res) => {
+  if (!stripe || !stripeWebhookSecret) {
+    console.warn('ℹ️  Webhook reçu alors que Stripe est désactivé ou mal configuré.');
+    return res.sendStatus(200);
+  }
+
   const sig = req.headers['stripe-signature'];
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   let event;
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    event = stripe.webhooks.constructEvent(req.body, sig, stripeWebhookSecret);
   } catch (err) {
     console.error('⚠️  Webhook signature verification failed:', err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
@@ -187,6 +200,15 @@ app.post('/create-checkout-session', async (req, res) => {
 
     const amount = 8000; // 80,00 €
 
+    if (!stripe) {
+      console.warn('Tentative de création de session Stripe sans configuration valide.');
+      return res.status(503).json({
+        error: "StripeUnavailable",
+        message:
+          "Le service de paiement est momentanément indisponible. Merci de réessayer plus tard.",
+      });
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
@@ -210,6 +232,17 @@ app.post('/create-checkout-session', async (req, res) => {
     return res.json({ id: session.id });
   } catch (err) {
     console.error('❌ Erreur Stripe /create-checkout-session :', err);
+
+    const networkError = err?.type === 'StripeConnectionError' || err?.code === 'ENETUNREACH';
+
+    if (networkError) {
+      return res.status(503).json({
+        error: "StripeUnavailable",
+        message:
+          "Le service de paiement est momentanément indisponible. Merci de réessayer plus tard.",
+      });
+    }
+
     return res.status(500).json({
       error: "StripeError",
       message:
