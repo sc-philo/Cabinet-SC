@@ -233,7 +233,8 @@ app.post('/create-checkout-session', async (req, res) => {
   } catch (err) {
     console.error('❌ Erreur Stripe /create-checkout-session :', err);
 
-    const networkError = err?.type === 'StripeConnectionError' || err?.code === 'ENETUNREACH';
+    const networkError = err
+      && (err.type === 'StripeConnectionError' || err.code === 'ENETUNREACH');
 
     if (networkError) {
       return res.status(503).json({
